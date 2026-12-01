@@ -26,8 +26,7 @@ ENV VITE_BASE=$VITE_BASE \
     VITE_NOTIFICACIONES_URL=$VITE_NOTIFICACIONES_URL
 RUN npm run build
 
-# Etapa 2: solo los archivos estáticos, servidos por nginx sin root
-FROM nginxinc/nginx-unprivileged:1.27-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=compilacion /app/dist /usr/share/nginx/html
-EXPOSE 8080
+# Etapa 2: artefacto de compilación, sin servidor ni contenedor de aplicación.
+# El gateway incorpora /dist desde esta imagen local.
+FROM scratch
+COPY --from=compilacion /app/dist /dist
